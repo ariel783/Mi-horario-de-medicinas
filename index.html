@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Horario de Medicamentos 💗</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg,#e9e5ff,#fce8f3,#e1f4ff);
+    padding: 20px;
+    color: #38334b;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header,.progress-card,.schedule {
+    background: white;
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 15px #0000000c;
+}
+
+header {
+    text-align: center;
+}
+
+header h1 {
+    color: #8065c9;
+    font-size: 27px;
+}
+
+header p {
+    margin-top: 8px;
+    color: #777;
+}
+
+.patient {
+    background: #f2edff;
+    padding: 15px;
+    border-radius: 14px;
+    margin-top: 18px;
+    line-height: 1.8;
+}
+
+.progress-bar {
+    background: #eee9f8;
+    height: 14px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress {
+    background: linear-gradient(90deg,#a58be9,#ed91c3);
+    height: 100%;
+    width: 0%;
+    transition: .3s;
+}
+
+.time {
+    color: #8065c9;
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #eee8ff;
+    padding-bottom: 10px;
+}
+
+.med {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    margin: 9px 0;
+    background: #faf8ff;
+    border-radius: 13px;
+}
+
+.med:has(input:checked) {
+    background: #e9f8ee;
+}
+
+.med input {
+    width: 21px;
+    height: 21px;
+    accent-color: #8d70cc;
+    margin-top: 3px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.med label {
+    cursor: pointer;
+    flex: 1;
+    line-height: 1.5;
+}
+
+.med strong {
+    display: block;
+    color: #51446f;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.note {
+    font-size: 12px;
+    color: #777;
+    margin-top: 4px;
+}
+
+.warning {
+    background: #fff4df;
+    border-left: 5px solid #efa83c;
+    padding: 17px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    line-height: 1.7;
+}
+
+.info {
+    background: #edf5ff;
+    border-left: 5px solid #75a8e9;
+    padding: 17px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    line-height: 1.7;
+}
+
+.tesalon {
+    border: 2px solid #e8b6d9;
+    background: #fff7fc;
+}
+
+.tesalon .time {
+    color: #c16b9f;
+    border-color: #f5d9e9;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 12px;
+    background: #8065c9;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #684cba;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+    font-size: 13px;
+}
+
+@media(max-width:500px) {
+    body { padding: 10px; }
+    header h1 { font-size: 22px; }
+    .schedule { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>💗 Mi Horario de Medicamentos</h1>
+    <p>Organización y control diario de Dayani</p>
+
+    <div class="patient">
+        <strong>Paciente:</strong> Dayani<br>
+        <strong>Receta:</strong> 3 de diciembre de 2026<br>
+        <strong>Fecha:</strong>
+        <span id="today"></span>
+    </div>
+</header>
+
+<div class="progress-card">
+    <h3>🌷 Progreso de hoy</h3>
+    <p id="progressText">0 de 17 medicamentos marcados</p>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <p id="percentage">0% completado</p>
+</div>
+
+<div class="info">
+    <strong>📌 Instrucciones</strong><br>
+    Marca cada casilla solamente después de administrar
+    el medicamento.
+</div>
+
+<!-- TESALON INDEPENDIENTE -->
+<section class="schedule tesalon">
+    <div class="time">🌸 Tesalon · Horario independiente</div>
+
+    <div class="med">
+        <input type="checkbox" id="m1">
+        <label for="m1">
+            <strong>Tesalon</strong>
+            1 perla.
+            <div class="note">Cada 12 horas · 5 días.</div>
+        </label>
+    </div>
+
+    <div class="note">
+        Las horas de administración deben confirmarse
+        con el médico antes de utilizarlas.
+    </div>
+</section>
+
+<!-- 3 AM -->
+<section class="schedule">
+    <div class="time">🌙 3:00 a. m.</div>
+
+    <div class="med">
+        <input type="checkbox" id="m2">
+        <label for="m2">
+            <strong>Fytocof</strong>
+            10 ml.
+            <div class="note">Cada 8 horas · 5 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m3">
+        <label for="m3">
+            <strong>Combivent</strong>
+            1 ampolleta en 3 ml de suero para nebulizar.
+            <div class="note">Cada 8 horas · 5 días.</div>
+        </label>
+    </div>
+</section>
+
+<!-- 7 AM -->
+<section class="schedule">
+    <div class="time">☀️ 7:00 a. m.</div>
+
+    <div class="med">
+        <input type="checkbox" id="m4">
+        <label for="m4">
+            <strong>Fytobiot+D</strong>
+            10 ml.
+            <div class="note">Cada 12 horas durante los primeros 7 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m5">
+        <label for="m5">
+            <strong>Libonide</strong>
+            1 ampolleta en 3 ml de suero para nebulizar.
+            <div class="note">Cada 12 horas · 7 días.</div>
+        </label>
+    </div>
+</section>
+
+<!-- 11 AM -->
+<section class="schedule">
+    <div class="time">🌤️ 11:00 a. m.</div>
+
+    <div class="med">
+        <input type="checkbox" id="m6">
+        <label for="m6">
+            <strong>Fytocof</strong>
+            10 ml.
+            <div class="note">Cada 8 horas · 5 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m7">
+        <label for="m7">
+            <strong>Combivent</strong>
+            1 ampolleta en 3 ml de suero para nebulizar.
+            <div class="note">Cada 8 horas · 5 días.</div>
+        </label>
+    </div>
+</section>
+
+<!-- 7 PM -->
+<section class="schedule">
+    <div class="time">🌙 7:00 p. m.</div>
+
+    <div class="med">
+        <input type="checkbox" id="m8">
+        <label for="m8">
+            <strong>Fytocof</strong>
+            10 ml.
+            <div class="note">Cada 8 horas · 5 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m9">
+        <label for="m9">
+            <strong>Combivent</strong>
+            1 ampolleta en 3 ml de suero para nebulizar.
+            <div class="note">Cada 8 horas · 5 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m10">
+        <label for="m10">
+            <strong>Libonide</strong>
+            1 ampolleta en 3 ml de suero para nebulizar.
+            <div class="note">Cada 12 horas · 7 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m11">
+        <label for="m11">
+            <strong>Macrozit</strong>
+            10 ml.
+            <div class="note">Una vez al día · 4 días.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m12">
+        <label for="m12">
+            <strong>Fytobiot+D</strong>
+            10 ml.
+            <div class="note">
+                Cada 12 horas durante los primeros 7 días.
+                Después, una vez al día por la noche hasta abril.
+            </div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m13">
+        <label for="m13">
+            <strong>Alegoria</strong>
+            1 atomización en cada fosa nasal.
+            <div class="note">Por la noche hasta abril.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m14">
+        <label for="m14">
+            <strong>Vannair</strong>
+            2 inhalaciones.
+            <div class="note">Por la noche hasta abril.</div>
+        </label>
+    </div>
+
+    <div class="med">
+        <input type="checkbox" id="m15">
+        <label for="m15">
+            <strong>Meticorten</strong>
+            5 ml.
+            <div class="note">
+                Comienza el 4 de diciembre a las 7 p. m.
+                Una vez al día · 5 días.
+            </div>
+        </label>
+    </div>
+</section>
+
+<div class="warning">
+    <strong>⚠️ Avisos importantes</strong>
+    <ul style="padding-left:20px;margin-top:8px;">
+        <li>No mezclar Combivent y Libonide en el mismo recipiente de nebulización, salvo indicación expresa del médico.</li>
+        <li>No duplicar dosis para compensar medicamentos administrados a otra hora.</li>
+        <li>Confirmar las horas de Tesalon y las fechas de inicio y finalización con el médico.</li>
+        <li>El checklist registra las casillas marcadas, no verifica la administración real.</li>
+    </ul>
+</div>
+
+<div style="text-align:center;margin:20px;">
+    <button onclick="resetDay()">
+        🔄 Reiniciar checklist de hoy
+    </button>
+</div>
+
+<footer>
+    💗 Mi Horario de Medicamentos<br>
+    Organizador personal de Dayani · 2026
+</footer>
+
+</div>
+
+<script>
+
+function getDayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" +
+        (d.getMonth()+1) + "-" +
+        d.getDate();
+}
+
+function showDate() {
+    document.getElementById("today").textContent =
+        new Date().toLocaleDateString("es-MX", {
+            weekday:"long",
+            day:"numeric",
+            month:"long",
+            year:"numeric"
+        });
+}
+
+const checks = document.querySelectorAll(
+    'input[type="checkbox"]'
+);
+
+function loadChecks() {
+    const savedDay = localStorage.getItem("medDay");
+
+    if (savedDay !== getDayKey()) {
+        localStorage.removeItem("medChecks");
+        localStorage.setItem("medDay",getDayKey());
+    }
+
+    const saved = JSON.parse(
+        localStorage.getItem("medChecks") || "{}"
+    );
+
+    checks.forEach(check => {
+        check.checked = saved[check.id] || false;
+    });
+
+    updateProgress();
+}
+
+function saveChecks() {
+    const data = {};
+
+    checks.forEach(check => {
+        data[check.id] = check.checked;
+    });
+
+    localStorage.setItem(
+        "medChecks",
+        JSON.stringify(data)
+    );
+
+    localStorage.setItem("medDay",getDayKey());
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const total = checks.length;
+
+    const completed = [...checks].filter(
+        check => check.checked
+    ).length;
+
+    const percentage = Math.round(
+        completed / total * 100
+    );
+
+    document.getElementById("progress").style.width =
+        percentage + "%";
+
+    document.getElementById("progressText").textContent =
+        completed + " de " + total + " medicamentos marcados";
+
+    document.getElementById("percentage").textContent =
+        percentage + "% completado";
+
+    checks.forEach(check => {
+        const label = document.querySelector(
+            'label[for="' + check.id + '"]'
+        );
+
+        label.classList.toggle(
+            "completed",
+            check.checked
+        );
+    });
+}
+
+checks.forEach(check => {
+    check.addEventListener("change",saveChecks);
+});
+
+function resetDay() {
+    if(confirm("¿Quieres desmarcar todas las casillas de hoy?")) {
+        checks.forEach(check => {
+            check.checked = false;
+        });
+
+        saveChecks();
+    }
+}
+
+showDate();
+loadChecks();
+
+</script>
+
+</body>
+</html>
